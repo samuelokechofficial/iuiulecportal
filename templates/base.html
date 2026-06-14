@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>{% block title %}IUIU LSP{% endblock %} | IUIU Females Campus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+{% if session.role %}
+<nav class="navbar">
+    <!-- Brand -->
+    <div class="nav-brand">
+        <div class="brand-logo"><span class="logo-icon">🎓</span></div>
+        <div class="brand-text">
+            <span class="brand-main">IUIU Females Campus</span>
+            <span class="brand-sub">Lecture Sharing Portal</span>
+        </div>
+    </div>
+
+    <!-- Desktop nav links -->
+    <div class="nav-links">
+        {% if session.role == 'lecturer' %}
+            <a href="{{ url_for('lecturer_dashboard') }}"   class="nav-link {% if request.endpoint=='lecturer_dashboard'   %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('lecturer_students') }}"    class="nav-link {% if request.endpoint=='lecturer_students'    %}active{% endif %}">Students</a>
+            <a href="{{ url_for('lecturer_lectures') }}"    class="nav-link {% if request.endpoint=='lecturer_lectures'    %}active{% endif %}">🎵 Lectures</a>
+            <a href="{{ url_for('lecturer_materials') }}"   class="nav-link {% if request.endpoint=='lecturer_materials'   %}active{% endif %}">📄 Materials</a>
+            <a href="{{ url_for('lecturer_assignments') }}" class="nav-link {% if request.endpoint=='lecturer_assignments' %}active{% endif %}">Assignments</a>
+            <a href="{{ url_for('lecturer_announce') }}"    class="nav-link {% if request.endpoint=='lecturer_announce'    %}active{% endif %}">Announce</a>
+        {% else %}
+            <a href="{{ url_for('student_dashboard') }}"   class="nav-link {% if request.endpoint=='student_dashboard'   %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('student_courses') }}"     class="nav-link {% if request.endpoint=='student_courses'     %}active{% endif %}">Courses</a>
+            <a href="{{ url_for('student_lectures') }}"    class="nav-link {% if request.endpoint=='student_lectures'    %}active{% endif %}">🎵 Lectures</a>
+            <a href="{{ url_for('student_materials') }}"   class="nav-link {% if request.endpoint=='student_materials'   %}active{% endif %}">📄 Materials</a>
+            <a href="{{ url_for('student_assignments') }}" class="nav-link {% if request.endpoint=='student_assignments' %}active{% endif %}">📝 Assignments</a>
+            <a href="{{ url_for('student_grades') }}"      class="nav-link {% if request.endpoint=='student_grades'      %}active{% endif %}">My Grades</a>
+        {% endif %}
+    </div>
+
+    <!-- Desktop user + logout -->
+    <div class="nav-user">
+        <div class="user-info">
+            <span class="user-name">{{ session.name }}</span>
+            <span class="user-role">{{ session.role|capitalize }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="nav-drawer" id="navDrawer">
+    {% if session.role == 'lecturer' %}
+        <a href="{{ url_for('lecturer_dashboard') }}"   class="nav-link {% if request.endpoint=='lecturer_dashboard'   %}active{% endif %}" onclick="closeMenu()">🏠 Dashboard</a>
+        <a href="{{ url_for('lecturer_students') }}"    class="nav-link {% if request.endpoint=='lecturer_students'    %}active{% endif %}" onclick="closeMenu()">👩‍🎓 Students</a>
+        <a href="{{ url_for('lecturer_lectures') }}"    class="nav-link {% if request.endpoint=='lecturer_lectures'    %}active{% endif %}" onclick="closeMenu()">🎵 Lectures</a>
+        <a href="{{ url_for('lecturer_materials') }}"   class="nav-link {% if request.endpoint=='lecturer_materials'   %}active{% endif %}" onclick="closeMenu()">📄 Materials</a>
+        <a href="{{ url_for('lecturer_assignments') }}" class="nav-link {% if request.endpoint=='lecturer_assignments' %}active{% endif %}" onclick="closeMenu()">📋 Assignments</a>
+        <a href="{{ url_for('lecturer_announce') }}"    class="nav-link {% if request.endpoint=='lecturer_announce'    %}active{% endif %}" onclick="closeMenu()">📢 Announce</a>
+    {% else %}
+        <a href="{{ url_for('student_dashboard') }}"   class="nav-link {% if request.endpoint=='student_dashboard'   %}active{% endif %}" onclick="closeMenu()">🏠 Dashboard</a>
+        <a href="{{ url_for('student_courses') }}"     class="nav-link {% if request.endpoint=='student_courses'     %}active{% endif %}" onclick="closeMenu()">📚 Courses</a>
+        <a href="{{ url_for('student_lectures') }}"    class="nav-link {% if request.endpoint=='student_lectures'    %}active{% endif %}" onclick="closeMenu()">🎵 Lectures</a>
+        <a href="{{ url_for('student_materials') }}"   class="nav-link {% if request.endpoint=='student_materials'   %}active{% endif %}" onclick="closeMenu()">📄 Materials</a>
+        <a href="{{ url_for('student_assignments') }}" class="nav-link {% if request.endpoint=='student_assignments' %}active{% endif %}" onclick="closeMenu()">📝 Assignments</a>
+        <a href="{{ url_for('student_grades') }}"      class="nav-link {% if request.endpoint=='student_grades'      %}active{% endif %}" onclick="closeMenu()">📊 My Grades</a>
+    {% endif %}
+    <div class="nav-drawer-user">
+        <div class="user-info">
+            <span class="user-name">{{ session.name }}</span>
+            <span class="user-role">{{ session.role|capitalize }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+    </div>
+</div>
+{% endif %}
+
+<main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for cat, msg in messages %}
+                    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p>Islamic University in Uganda &mdash; Females Campus &bull; Lecture Sharing Portal &copy; 2025</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function toggleMenu() {
+    const drawer = document.getElementById('navDrawer');
+    const burger = document.getElementById('hamburger');
+    const isOpen = drawer.classList.toggle('open');
+    burger.setAttribute('aria-expanded', isOpen);
+    // Animate bars
+    const bars = burger.querySelectorAll('span');
+    if (isOpen) {
+        bars[0].style.transform = 'translateY(7px) rotate(45deg)';
+        bars[1].style.opacity   = '0';
+        bars[2].style.transform = 'translateY(-7px) rotate(-45deg)';
+    } else {
+        bars[0].style.transform = '';
+        bars[1].style.opacity   = '';
+        bars[2].style.transform = '';
+    }
+}
+function closeMenu() {
+    const drawer = document.getElementById('navDrawer');
+    if (drawer) drawer.classList.remove('open');
+    const bars = document.querySelectorAll('.nav-hamburger span');
+    bars.forEach(b => { b.style.transform = ''; b.style.opacity = ''; });
+}
+// Close drawer on outside click
+document.addEventListener('click', function(e) {
+    const drawer   = document.getElementById('navDrawer');
+    const burger   = document.getElementById('hamburger');
+    if (drawer && burger && !drawer.contains(e.target) && !burger.contains(e.target)) {
+        drawer.classList.remove('open');
+        const bars = burger.querySelectorAll('span');
+        bars.forEach(b => { b.style.transform = ''; b.style.opacity = ''; });
+    }
+});
+</script>
+</body>
+</html>

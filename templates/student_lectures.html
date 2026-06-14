@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Lectures{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>🎵 Audio Lectures</h1>
+    <p class="page-subtitle">Stream or download lectures uploaded by your lecturers</p></div>
+</div>
+<div class="filter-bar card">
+    <form method="GET" class="form-inline">
+        <div class="form-group">
+            <label>Filter by Course</label>
+            <select name="course_id" onchange="this.form.submit()">
+                <option value="">All Courses</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if selected_course==c.id %}selected{% endif %}>{{ c.code }} — {{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if selected_course %}<a href="{{ url_for('student_lectures') }}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+    </form>
+</div>
+{% if lectures %}
+<div class="lessons-grid">
+    {% for l in lectures %}
+    <div class="lesson-card card">
+        <div class="lesson-card-top">
+            <span class="file-badge audio-badge">🎵 AUDIO</span>
+            <span class="file-course-tag">{{ l.course_name }}</span>
+        </div>
+        <h3 class="lesson-title">{{ l.title }}</h3>
+        {% if l.description %}<p class="lesson-desc">{{ l.description }}</p>{% endif %}
+        <small class="file-date">{{ l.lecturer_name }} &bull; {{ l.created_at[:10] }}</small>
+        {% if l.audio_filename %}
+        <div class="audio-player-wrap">
+            <audio controls><source src="{{ url_for('uploaded_file', filename=l.audio_filename) }}"></audio>
+            <a href="{{ url_for('uploaded_file', filename=l.audio_filename) }}" class="file-download" download="{{ l.audio_original }}">⬇ Download</a>
+        </div>
+        {% else %}<span class="no-file">Audio not yet available</span>{% endif %}
+
+        <!-- Follow-up question section -->
+        <div class="followup-section">
+            <button class="btn btn-sm btn-followup" onclick="toggleFollowup('fup-{{ l.id }}')">🎙 Ask a Follow-up Question</button>
+            <div id="fup-{{ l.id }}" class="followup-form" style="display:none;">
+                <form method="POST" action="{{ url_for('student_followup', lecture_id=l.id) }}" enctype="multipart/form-data">
+                    <div class="form-group" style="margin-top:0.75rem;">
+                        <label style="font-size:0.8rem;font-weight:600;">Your Question (optional text)</label>
+                        <textarea name="question" rows="2" placeholder="Briefly describe your question..." style="font-size:0.82rem;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:0.8rem;font-weight:600;">Audio Question *</label>
+                        <div class="file-drop-zone" style="padding:1rem;" onclick="document.getElementById('fup_audio_{{ l.id }}').click()">
+                            <div class="drop-icon" style="font-size:1.4rem;">🎵</div>
+                            <div class="drop-text" style="font-size:0.82rem;">Click to attach your recorded audio</div>
+                            <div class="drop-hint">MP3 · WAV · OGG · M4A · AAC</div>
+                            <input type="file" id="fup_audio_{{ l.id }}" name="followup_audio"
+                                   accept=".mp3,.wav,.ogg,.m4a,.aac" style="display:none"
+                                   onchange="showFileName(this,'fup_label_{{ l.id }}')">
+                        </div>
+                        <div id="fup_label_{{ l.id }}" class="file-chosen"></div>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary" style="width:100%;">📤 Send Follow-up</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="empty-state" style="padding:2rem">No lectures available yet. Check back soon!</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Submissions — {{ assignment.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📥 Submissions: {{ assignment.title }}</h1>
+        <p class="page-subtitle">{{ assignment.course_name }} &bull; Max: {{ assignment.max_marks }} marks &bull; Due: {{ assignment.due_date }}</p>
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+        <a href="{{ url_for('lecturer_grade', assignment_id=assignment.id) }}" class="btn btn-primary">✏️ Grade Students</a>
+        <a href="{{ url_for('lecturer_assignments') }}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+
+{% if submissions %}
+<div class="card">
+    <div class="card-header">
+        <h2>{{ submissions|length }} Submission{{ 's' if submissions|length != 1 }}</h2>
+    </div>
+    <div class="table-wrap"><table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student</th>
+                <th>ID</th>
+                <th>Submitted File</th>
+                <th>Note</th>
+                <th>Submitted At</th>
+                <th>Grade</th>
+                <th>Download</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in submissions %}
+            <tr class="{{ 'graded-row' if s.marks is not none else '' }}">
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ s.student_name }}</strong></td>
+                <td><span class="badge">{{ s.std_id }}</span></td>
+                <td>
+                    <span class="file-badge {% if s.file_type == 'pdf' %}pdf-badge{% elif s.file_type in ['doc','docx'] %}doc-badge{% else %}other-badge{% endif %}">
+                        {{ s.file_type|upper if s.file_type else '?' }}
+                    </span>
+                    <span style="font-size:0.82rem;">{{ s.file_original }}</span>
+                </td>
+                <td style="font-size:0.82rem;color:#666;">{{ s.note or '—' }}</td>
+                <td style="font-size:0.78rem;color:#aaa;">{{ s.submitted_at[:16].replace('T',' ') }}</td>
+                <td>
+                    {% if s.marks is not none %}
+                        <span class="grade-pill">{{ s.marks }}/{{ assignment.max_marks }}</span>
+                    {% else %}
+                        <span style="font-size:0.78rem;color:#aaa;">Not graded</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('uploaded_file', filename=s.file_filename) }}"
+                       class="btn btn-sm btn-download" download="{{ s.file_original }}">⬇ Download</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+</div>
+{% else %}
+<div class="card"><p class="empty-state" style="padding:2rem;">No students have submitted this assignment yet.</p></div>
+{% endif %}
+{% endblock %}

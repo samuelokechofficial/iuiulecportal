@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Welcome, {{ session.name }}</h1>
+        <p class="page-subtitle">IUIU Females Campus — Lecture Sharing Portal</p>
+    </div>
+</div>
+<div class="stats-grid">
+    <div class="stat-card stat-blue"><div class="stat-number">{{ courses|length }}</div><div class="stat-label">My Courses</div><div class="stat-icon">📚</div></div>
+    <div class="stat-card stat-teal"><div class="stat-number">{{ assignments|length }}</div><div class="stat-label">Assignments</div><div class="stat-icon">📝</div></div>
+    <div class="stat-card stat-gold"><div class="stat-number">{{ announcements|length }}</div><div class="stat-label">Announcements</div><div class="stat-icon">📢</div></div>
+</div>
+<div class="dashboard-grid">
+    <section class="card">
+        <div class="card-header"><h2>Quick Access</h2></div>
+        <div class="quick-grid">
+            <a href="{{ url_for('student_lectures') }}"  class="quick-link"><span class="ql-icon">🎵</span><span>Audio Lectures</span></a>
+            <a href="{{ url_for('student_materials') }}" class="quick-link"><span class="ql-icon">📄</span><span>Materials</span></a>
+            <a href="{{ url_for('student_assignments') }}" class="quick-link"><span class="ql-icon">📝</span><span>Assignments</span></a>
+            <a href="{{ url_for('student_grades') }}"    class="quick-link"><span class="ql-icon">📊</span><span>My Grades</span></a>
+            <a href="{{ url_for('student_courses') }}"   class="quick-link"><span class="ql-icon">📚</span><span>Courses</span></a>
+        </div>
+    </section>
+    <section class="card">
+        <div class="card-header"><h2>Announcements</h2></div>
+        {% if announcements %}{% for ann in announcements %}
+        <div class="announcement-item">
+            <div class="ann-badge">{{ ann.course_name }}</div>
+            <h4>{{ ann.title }}</h4>
+            <p>{{ ann.content[:130] }}{% if ann.content|length > 130 %}...{% endif %}</p>
+            <small>{{ ann.lecturer_name }} &bull; {{ ann.created_at[:10] }}</small>
+        </div>
+        {% endfor %}{% else %}
+        <p class="empty-state">No announcements yet.</p>{% endif %}
+    </section>
+    <section class="card">
+        <div class="card-header"><h2>My Courses</h2><a href="{{ url_for('student_courses') }}" class="card-link">View All</a></div>
+        {% for c in courses %}
+        <div class="course-item">
+            <div class="course-code">{{ c.code }}</div>
+            <div class="course-info">
+                <span class="course-name">{{ c.name }}</span>
+                <span class="course-desc">{{ c.description }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+    <section class="card">
+        <div class="card-header"><h2>Assignments</h2><a href="{{ url_for('student_grades') }}" class="card-link">My Grades</a></div>
+        {% if assignments %}{% for a in assignments %}
+        <div class="assignment-item">
+            <div class="asgn-meta">
+                <span class="asgn-course">{{ a.course_name }}</span>
+                <span class="asgn-due">Due: {{ a.due_date }}</span>
+                <span class="asgn-marks">/ {{ a.max_marks }} marks</span>
+            </div>
+            <h4>{{ a.title }}</h4>
+            <p class="asgn-desc">{{ a.description[:90] }}...</p>
+        </div>
+        {% endfor %}{% else %}
+        <p class="empty-state">No assignments yet.</p>{% endif %}
+    </section>
+</div>
+{% endblock %}

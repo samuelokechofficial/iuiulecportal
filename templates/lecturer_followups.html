@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Follow-up Questions — {{ lecture.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🎙 Student Follow-ups</h1>
+        <p class="page-subtitle">{{ lecture.title }} &bull; {{ lecture.course_name }}</p>
+    </div>
+    <a href="{{ url_for('lecturer_lectures') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+{% if followups %}
+<div style="display:flex;flex-direction:column;gap:1.25rem;">
+    {% for f in followups %}
+    <div class="card followup-card">
+        <div class="followup-header">
+            <div>
+                <strong>{{ f.student_name }}</strong>
+                <span class="badge" style="margin-left:0.5rem;">{{ f.std_id }}</span>
+            </div>
+            <small style="color:#aaa;">{{ f.submitted_at[:16].replace('T',' ') }}</small>
+        </div>
+
+        {% if f.question %}
+        <div class="followup-question">
+            <span style="font-size:0.75rem;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.05em;">Question</span>
+            <p style="margin:0.25rem 0 0;font-size:0.9rem;">{{ f.question }}</p>
+        </div>
+        {% endif %}
+
+        <div class="audio-player-wrap" style="margin-top:0.75rem;">
+            <audio controls style="flex:1;min-width:200px;">
+                <source src="{{ url_for('uploaded_file', filename=f.audio_filename) }}">
+                Your browser does not support audio.
+            </audio>
+            <a href="{{ url_for('uploaded_file', filename=f.audio_filename) }}"
+               class="file-download" download="{{ f.audio_original }}">⬇ Download</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="empty-state" style="padding:2rem;">No follow-up questions for this lecture yet.</p></div>
+{% endif %}
+{% endblock %}

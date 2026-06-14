@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Materials{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><h1>📄 Course Materials</h1>
+    <p class="page-subtitle">Download notes, slides and handouts from your lecturers</p></div>
+</div>
+<div class="filter-bar card">
+    <form method="GET" class="form-inline">
+        <div class="form-group">
+            <label>Filter by Course</label>
+            <select name="course_id" onchange="this.form.submit()">
+                <option value="">All Courses</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if selected_course==c.id %}selected{% endif %}>{{ c.code }} — {{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if selected_course %}<a href="{{ url_for('student_materials') }}" class="btn btn-secondary btn-sm">Clear</a>{% endif %}
+    </form>
+</div>
+{% if materials %}
+<div class="lessons-grid">
+    {% for m in materials %}
+    <div class="lesson-card card">
+        <div class="lesson-card-top">
+            {% if m.file_type=='pdf' %}<span class="file-badge pdf-badge">📕 PDF</span>
+            {% elif m.file_type in ['doc','docx'] %}<span class="file-badge doc-badge">📝 WORD</span>
+            {% elif m.file_type=='txt' %}<span class="file-badge txt-badge">📃 TXT</span>
+            {% else %}<span class="file-badge other-badge">📄 {{ m.file_type|upper if m.file_type else 'FILE' }}</span>{% endif %}
+            <span class="file-course-tag">{{ m.course_name }}</span>
+        </div>
+        <h3 class="lesson-title">{{ m.title }}</h3>
+        {% if m.description %}<p class="lesson-desc">{{ m.description }}</p>{% endif %}
+        <small class="file-date">{{ m.lecturer_name }} &bull; {{ m.created_at[:10] }}</small>
+        {% if m.file_filename %}
+        <div class="download-row" style="margin-top:0.75rem">
+            <a href="{{ url_for('uploaded_file', filename=m.file_filename) }}"
+               class="btn btn-primary btn-sm" target="_blank" download="{{ m.file_original }}">
+                ⬇ Download {{ m.file_original }}
+            </a>
+        </div>
+        {% else %}<span class="no-file">File not yet available</span>{% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="empty-state" style="padding:2rem">No materials available yet. Check back soon!</p></div>
+{% endif %}
+{% endblock %}

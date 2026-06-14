@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}My Assignments{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📝 My Assignments</h1>
+        <p class="page-subtitle">Submit your work and track your deadlines</p>
+    </div>
+</div>
+
+{% if assignments %}
+<div class="assignments-list">
+    {% for a in assignments %}
+    <div class="card asgn-card">
+        <div class="asgn-card-header">
+            <div>
+                <span class="asgn-course">{{ a.course_name }}</span>
+                <span class="asgn-lecturer">{{ a.lecturer_name }}</span>
+            </div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+                <span class="asgn-due {% if a.due_date < '2025-10-01' %}due-past{% endif %}">📅 Due: {{ a.due_date }}</span>
+                <span class="asgn-marks-badge">/ {{ a.max_marks }} marks</span>
+            </div>
+        </div>
+        <h3 class="asgn-title">{{ a.title }}</h3>
+        <p class="asgn-desc-full">{{ a.description }}</p>
+
+        <!-- Submission status -->
+        {% if a.sub_id %}
+        <div class="submission-status submitted">
+            <span class="status-icon">✅</span>
+            <div>
+                <strong>Submitted:</strong> {{ a.file_original }}
+                <br><small>Submitted on {{ a.sub_date[:16].replace('T',' ') }}</small>
+            </div>
+            <!-- Re-submit -->
+            <button class="btn btn-sm btn-secondary" onclick="toggleResubmit('rsub-{{ a.id }}')">🔄 Re-submit</button>
+        </div>
+        <div id="rsub-{{ a.id }}" class="submit-form" style="display:none;">
+            <form method="POST" action="{{ url_for('student_submit', assignment_id=a.id) }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Replace with new file</label>
+                    <div class="file-drop-zone" onclick="document.getElementById('sub_file_{{ a.id }}').click()">
+                        <div class="drop-icon">📄</div>
+                        <div class="drop-text">Click to choose your assignment file</div>
+                        <div class="drop-hint">PDF · DOC · DOCX · TXT · PPT · PPTX · ODT</div>
+                        <input type="file" id="sub_file_{{ a.id }}" name="submission_file"
+                               accept=".pdf,.doc,.docx,.txt,.ppt,.pptx,.odt" style="display:none"
+                               onchange="showFileName(this,'sub_label_{{ a.id }}')">
+                    </div>
+                    <div id="sub_label_{{ a.id }}" class="file-chosen"></div>
+                </div>
+                <div class="form-group">
+                    <label>Note to lecturer <span style="color:#aaa">(optional)</span></label>
+                    <textarea name="note" rows="2" placeholder="Any notes about your submission..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">📤 Re-submit Assignment</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="submission-status not-submitted">
+            <span class="status-icon">⏳</span>
+            <strong>Not yet submitted</strong>
+            <button class="btn btn-sm btn-primary" onclick="toggleResubmit('rsub-{{ a.id }}')">📤 Submit Work</button>
+        </div>
+        <div id="rsub-{{ a.id }}" class="submit-form" style="display:none;">
+            <form method="POST" action="{{ url_for('student_submit', assignment_id=a.id) }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Your Assignment File *</label>
+                    <div class="file-drop-zone" onclick="document.getElementById('sub_file_{{ a.id }}').click()">
+                        <div class="drop-icon">📄</div>
+                        <div class="drop-text">Click to choose your assignment file</div>
+                        <div class="drop-hint">PDF · DOC · DOCX · TXT · PPT · PPTX · ODT</div>
+                        <input type="file" id="sub_file_{{ a.id }}" name="submission_file"
+                               accept=".pdf,.doc,.docx,.txt,.ppt,.pptx,.odt" style="display:none"
+                               onchange="showFileName(this,'sub_label_{{ a.id }}')">
+                    </div>
+                    <div id="sub_label_{{ a.id }}" class="file-chosen"></div>
+                </div>
+                <div class="form-group">
+                    <label>Note to lecturer <span style="color:#aaa">(optional)</span></label>
+                    <textarea name="note" rows="2" placeholder="Any notes about your submission..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">📤 Submit Assignment</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="empty-state" style="padding:2rem;">No assignments yet. Check back soon!</p></div>
+{% endif %}
+{% endblock %}

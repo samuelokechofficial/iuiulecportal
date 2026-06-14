@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Upload Lectures{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🎵 Audio Lectures</h1>
+        <p class="page-subtitle">Upload audio lectures — students can stream or download them anytime</p>
+    </div>
+</div>
+
+<div class="two-col">
+    <!-- UPLOAD FORM -->
+    <div class="card">
+        <div class="card-header"><h2>Upload New Lecture</h2></div>
+        <form method="POST" enctype="multipart/form-data" class="form">
+            <div class="form-group">
+                <label>Lecture Title *</label>
+                <input type="text" name="title" placeholder="e.g. Week 1 — Introduction to Computer Hardware" required>
+            </div>
+            <div class="form-group">
+                <label>Course *</label>
+                <select name="course_id" required>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description <span style="color:#aaa">(optional)</span></label>
+                <textarea name="description" rows="3" placeholder="What topics does this lecture cover?"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Audio File *</label>
+                <div class="file-drop-zone" onclick="document.getElementById('audioInput').click()">
+                    <div class="drop-icon">🎵</div>
+                    <div class="drop-text">Click here to choose your audio file</div>
+                    <div class="drop-hint">Supported: MP3 · WAV · OGG · M4A · AAC</div>
+                    <input type="file" id="audioInput" name="audio_file"
+                           accept=".mp3,.wav,.ogg,.m4a,.aac" style="display:none"
+                           onchange="showFileName(this,'audioLabel')">
+                </div>
+                <div id="audioLabel" class="file-chosen"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">🎵 Upload Lecture</button>
+        </form>
+    </div>
+
+    <!-- LECTURE LIST -->
+    <div class="card">
+        <div class="card-header"><h2>All Lectures ({{ lectures|length }})</h2></div>
+        {% if lectures %}
+            {% for l in lectures %}
+            <div class="file-item-full">
+                <div class="file-item-header">
+                    <div>
+                        <span class="file-badge audio-badge">🎵 AUDIO</span>
+                        <span class="file-course-tag">{{ l.course_name }}</span>
+                    </div>
+                    <form method="POST" action="{{ url_for('delete_lecture', lid_=l.id) }}"
+                          onsubmit="return confirm('Delete this lecture?')">
+                        <button type="submit" class="btn-delete" title="Delete">🗑</button>
+                    </form>
+                </div>
+                <h4 class="file-item-title">{{ l.title }}</h4>
+                {% if l.description %}<p class="file-item-desc">{{ l.description }}</p>{% endif %}
+                <small class="file-date">Uploaded {{ l.created_at[:10] }}</small>
+                {% if l.audio_filename %}
+                <div class="audio-player-wrap">
+                    <audio controls>
+                        <source src="{{ url_for('uploaded_file', filename=l.audio_filename) }}">
+                        Your browser does not support audio.
+                    </audio>
+                    <a href="{{ url_for('uploaded_file', filename=l.audio_filename) }}"
+                       class="file-download" download="{{ l.audio_original }}">⬇ Download</a>
+                </div>
+                {% else %}
+                <span class="no-file">No audio file attached</span>
+                {% endif %}
+                <div style="margin-top:0.5rem;">
+                    <a href="{{ url_for('lecturer_followups', lecture_id=l.id) }}" class="btn btn-sm btn-primary">🎙 Student Follow-ups</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state" style="padding:2rem">
+                No lectures uploaded yet. Fill in the form on the left to upload your first lecture!
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

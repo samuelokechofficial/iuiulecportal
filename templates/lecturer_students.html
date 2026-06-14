@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}My Students{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Students</h1>
+        <p class="page-subtitle">Students enrolled in your course(s): {{ courses|map(attribute='name')|join(', ') }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Enrolled Students ({{ students|length }})</h2>
+        <input type="text" id="studentSearch" placeholder="Search students..." class="search-input" onkeyup="filterTable()">
+    </div>
+    {% if students %}
+    <div class="table-wrap"><table class="data-table" id="studentTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Enrolled In</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><span class="badge">{{ s.student_id }}</span></td>
+                <td><strong>{{ s.name }}</strong></td>
+                <td>{{ s.username }}</td>
+                <td>{{ s.email or '—' }}</td>
+                <td><small>{{ s.enrolled_courses }}</small></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <p class="empty-state" style="padding:2rem;">No students have enrolled in your courses yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Welcome, {{ session.name }}</h1>
+        <p class="page-subtitle">Upload and manage your audio lectures and course materials</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('lecturer_lectures') }}"  class="btn btn-primary">+ Upload Lecture</a>
+        <a href="{{ url_for('lecturer_materials') }}" class="btn btn-secondary">+ Upload Material</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card stat-green">
+        <div class="stat-number">{{ student_count }}</div>
+        <div class="stat-label">Students</div>
+        <div class="stat-icon">👩‍🎓</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="stat-number">{{ courses|length }}</div>
+        <div class="stat-label">My Courses</div>
+        <div class="stat-icon">📚</div>
+    </div>
+    <div class="stat-card stat-teal">
+        <div class="stat-number">{{ lectures|length }}</div>
+        <div class="stat-label">Audio Lectures</div>
+        <div class="stat-icon">🎵</div>
+    </div>
+    <div class="stat-card stat-gold">
+        <div class="stat-number">{{ materials|length }}</div>
+        <div class="stat-label">Materials</div>
+        <div class="stat-icon">📄</div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="card">
+        <div class="card-header"><h2>My Courses</h2></div>
+        <div class="course-list">
+            {% for c in courses %}
+            <div class="course-item">
+                <div class="course-code">{{ c.code }}</div>
+                <div class="course-info">
+                    <span class="course-name">{{ c.name }}</span>
+                    <span class="course-desc">{{ c.description }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Recent Lectures</h2>
+            <a href="{{ url_for('lecturer_lectures') }}" class="card-link">Manage All</a>
+        </div>
+        {% if lectures %}
+            {% for l in lectures %}
+            <div class="file-item">
+                <div class="file-icon">🎵</div>
+                <div class="file-info">
+                    <span class="file-title">{{ l.title }}</span>
+                    <span class="file-meta">{{ l.course_name }} &bull; {{ l.created_at[:10] }}</span>
+                    {% if l.audio_filename %}
+                    <audio controls class="mini-audio">
+                        <source src="{{ url_for('uploaded_file', filename=l.audio_filename) }}">
+                    </audio>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">No lectures yet. <a href="{{ url_for('lecturer_lectures') }}">Upload your first one →</a></p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Recent Materials</h2>
+            <a href="{{ url_for('lecturer_materials') }}" class="card-link">Manage All</a>
+        </div>
+        {% if materials %}
+            {% for m in materials %}
+            <div class="file-item">
+                <div class="file-icon">{{ '📕' if m.file_type=='pdf' else '📝' if m.file_type in ['doc','docx'] else '📄' }}</div>
+                <div class="file-info">
+                    <span class="file-title">{{ m.title }}</span>
+                    <span class="file-meta">{{ m.course_name }} &bull; {{ m.created_at[:10] }}</span>
+                    {% if m.file_filename %}
+                    <a href="{{ url_for('uploaded_file', filename=m.file_filename) }}" class="file-download" target="_blank">Download {{ m.file_type|upper }}</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">No materials yet. <a href="{{ url_for('lecturer_materials') }}">Upload the first one →</a></p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header"><h2>Quick Actions</h2></div>
+        <div class="quick-grid">
+            <a href="{{ url_for('lecturer_lectures') }}"    class="quick-link"><span class="ql-icon">🎵</span><span>Upload Lecture</span></a>
+            <a href="{{ url_for('lecturer_materials') }}"   class="quick-link"><span class="ql-icon">📄</span><span>Upload Material</span></a>
+            <a href="{{ url_for('lecturer_assignments') }}" class="quick-link"><span class="ql-icon">📋</span><span>Set Assignment</span></a>
+            <a href="{{ url_for('lecturer_announce') }}"    class="quick-link"><span class="ql-icon">📢</span><span>Announce</span></a>
+            <a href="{{ url_for('lecturer_students') }}"    class="quick-link"><span class="ql-icon">👩‍🎓</span><span>Students</span></a>
+        </div>
+    </section>
+</div>
+{% endblock %}

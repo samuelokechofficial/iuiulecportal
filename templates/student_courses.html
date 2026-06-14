@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}My Courses{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Courses</h1>
+        <p class="page-subtitle">IUIU Females Campus — Lecture Sharing Portal</p>
+    </div>
+</div>
+
+<div class="courses-grid">
+    {% for course in courses %}
+    <div class="course-card">
+        <div class="course-card-header">
+            <span class="course-card-code">{{ course.code }}</span>
+        </div>
+        <div class="course-card-body">
+            <h3>{{ course.name }}</h3>
+            <p>{{ course.description }}</p>
+            <div class="course-card-footer">
+                <span>👩‍🏫 {{ course.lecturer_name }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}My Grades{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Grades</h1>
+        <p class="page-subtitle">Your academic performance across all courses</p>
+    </div>
+    {% if grades %}
+    <div class="header-actions">
+        <a href="{{ url_for('student_grades_download') }}" class="btn btn-primary">⬇ Download PDF Report</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    {% if grades %}
+    <div class="table-wrap"><table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Assignment</th>
+                <th>Course</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Feedback</th>
+                <th>Date Graded</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for g in grades %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ g.title }}</strong></td>
+                <td>{{ g.course_name }}</td>
+                <td><strong>{{ g.marks }}</strong> / {{ g.max_marks }}</td>
+                <td>
+                    {% set pct = ((g.marks / g.max_marks) * 100)|int %}
+                    <div class="progress-bar">
+                        <div class="progress-fill {% if pct >= 70 %}good{% elif pct >= 50 %}okay{% else %}low{% endif %}" style="width: {{ pct }}%"></div>
+                    </div>
+                    <span class="pct-label">{{ pct }}%</span>
+                </td>
+                <td>{{ g.feedback or '—' }}</td>
+                <td>{{ g.graded_at[:10] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}
+    <p class="empty-state" style="padding:2rem;">No grades recorded yet. Check back after assignments are graded.</p>
+    {% endif %}
+</div>
+{% endblock %}

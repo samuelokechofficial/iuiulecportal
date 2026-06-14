@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Post Announcement{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Post Announcement</h1>
+        <p class="page-subtitle">Send a notice to your enrolled students</p>
+    </div>
+    <a href="{{ url_for('lecturer_dashboard') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card form-card">
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label>Announcement Title</label>
+            <input type="text" name="title" placeholder="e.g. Class Rescheduled — Week 3" required>
+        </div>
+        <div class="form-group">
+            <label>Course</label>
+            <select name="course_id" required>
+                {% for c in courses %}
+                <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Message</label>
+            <textarea name="content" rows="6" placeholder="Write your announcement here..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">📢 Post Announcement</button>
+    </form>
+</div>
+{% endblock %}

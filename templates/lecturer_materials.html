@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Upload Materials{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📄 Course Materials</h1>
+        <p class="page-subtitle">Upload PDFs, Word docs, text files or slides for students to download</p>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <div class="card-header"><h2>Upload New Material</h2></div>
+        <form method="POST" enctype="multipart/form-data" class="form">
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" name="title" placeholder="e.g. Chapter 2 Notes — Operating Systems" required>
+            </div>
+            <div class="form-group">
+                <label>Course *</label>
+                <select name="course_id" required>
+                    {% for c in courses %}
+                    <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Description <span style="color:#aaa">(optional)</span></label>
+                <textarea name="description" rows="3" placeholder="Instructions or notes about this material..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>File *</label>
+                <div class="file-drop-zone" onclick="document.getElementById('matInput').click()">
+                    <div class="drop-icon">📄</div>
+                    <div class="drop-text">Click here to choose your file</div>
+                    <div class="drop-hint">Supported: PDF · DOC · DOCX · TXT · PPT · PPTX · ODT</div>
+                    <input type="file" id="matInput" name="material_file"
+                           accept=".pdf,.doc,.docx,.txt,.ppt,.pptx,.odt" style="display:none"
+                           onchange="showFileName(this,'matLabel')">
+                </div>
+                <div id="matLabel" class="file-chosen"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">📄 Upload Material</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>All Materials ({{ materials|length }})</h2></div>
+        {% if materials %}
+            {% for m in materials %}
+            <div class="file-item-full">
+                <div class="file-item-header">
+                    <div>
+                        {% if m.file_type == 'pdf' %}<span class="file-badge pdf-badge">📕 PDF</span>
+                        {% elif m.file_type in ['doc','docx'] %}<span class="file-badge doc-badge">📝 WORD</span>
+                        {% elif m.file_type == 'txt' %}<span class="file-badge txt-badge">📃 TXT</span>
+                        {% else %}<span class="file-badge other-badge">📄 {{ m.file_type|upper if m.file_type else 'FILE' }}</span>
+                        {% endif %}
+                        <span class="file-course-tag">{{ m.course_name }}</span>
+                    </div>
+                    <form method="POST" action="{{ url_for('delete_material', mid=m.id) }}"
+                          onsubmit="return confirm('Delete this material?')">
+                        <button type="submit" class="btn-delete" title="Delete">🗑</button>
+                    </form>
+                </div>
+                <h4 class="file-item-title">{{ m.title }}</h4>
+                {% if m.description %}<p class="file-item-desc">{{ m.description }}</p>{% endif %}
+                <small class="file-date">Uploaded {{ m.created_at[:10] }}</small>
+                {% if m.file_filename %}
+                <div class="download-row">
+                    <a href="{{ url_for('uploaded_file', filename=m.file_filename) }}"
+                       class="btn btn-sm btn-download" target="_blank" download="{{ m.file_original }}">
+                        ⬇ Download {{ m.file_original }}
+                    </a>
+                </div>
+                {% else %}
+                <span class="no-file">No file attached</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state" style="padding:2rem">No materials uploaded yet. Use the form to add your first one!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

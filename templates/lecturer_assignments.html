@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Assignments</h1>
+        <p class="page-subtitle">Create and manage assignments for your students</p>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <div class="card-header"><h2>Create New Assignment</h2></div>
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label>Assignment Title</label>
+                <input type="text" name="title" placeholder="e.g. Harakat Exercise 1" required>
+            </div>
+            <div class="form-group">
+                <label>Description / Instructions</label>
+                <textarea name="description" rows="4" placeholder="Write detailed instructions..." required></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Course</label>
+                    <select name="course_id" required>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Max Marks</label>
+                    <input type="number" name="max_marks" value="100" min="1" max="100" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" name="due_date" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Assignment</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>All Assignments</h2></div>
+        {% if assignments %}
+            {% for asgn in assignments %}
+            <div class="assignment-item">
+                <div class="asgn-meta">
+                    <span class="asgn-course">{{ asgn.course_name }}</span>
+                    <span class="asgn-marks">Max: {{ asgn.max_marks }} marks</span>
+                    <span class="asgn-due">Due: {{ asgn.due_date }}</span>
+                </div>
+                <h4>{{ asgn.title }}</h4>
+                <p class="asgn-desc">{{ asgn.description[:80] }}...</p>
+                <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+                    <a href="{{ url_for('lecturer_submissions', assignment_id=asgn.id) }}" class="btn btn-sm btn-primary">📥 Submissions</a>
+                    <a href="{{ url_for('lecturer_grade', assignment_id=asgn.id) }}" class="btn btn-sm btn-grade">✏️ Grade →</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">No assignments yet. Create your first one!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
